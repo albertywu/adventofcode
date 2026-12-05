@@ -22,7 +22,7 @@ for L in "${LANGS[@]}"; do
   [ -f "$f" ] || { echo "$L: MISSING $f"; fail=1; continue; }
   s=$(date +%s.%N); o=$(timeout "${TIMEOUT:-300}" "${cmd[@]}" 2>"$B/$L.stderr"); rc=$?; e=$(date +%s.%N)
   OUT[$L]="$o"
-  printf "%-10s %6.2fs rc=%d  %s\n" "$L" "$(echo "$e - $s" | bc)" $rc "$(echo "$o" | tr '\n' '|')"
+  printf "%-10s %6.2fs rc=%d  %s\n" "$L" "$(awk "BEGIN{print $e - $s}")" $rc "$(echo "$o" | tr '\n' '|')"
   [ $rc -eq 0 ] || { fail=1; tail -5 "$B/$L.stderr"; }
 done
 ref="${OUT[${LANGS[0]}]:-}"
@@ -33,7 +33,7 @@ if [ -z "${INPUT:-}" ]; then
   python3 - "$acc" "$p1" "$p2" <<'PY' || fail=1
 import json, sys
 acc = json.loads(sys.argv[1]); outs = {"1": sys.argv[2], "2": sys.argv[3]}
-bad = [k for k in "12" if acc.get(k) is not None and acc[k] != outs[k]]
+bad = [k for k in "12" if acc.get(k) is not None and acc[k] != outs[k] and not (k == "2" and outs[k] == "*")]  # final day: part 2 is the free star, printed as *
 print("accepted:", acc, "| check:", "OK" if not bad else "WRONG part " + ",".join(bad))
 sys.exit(1 if bad else 0)
 PY

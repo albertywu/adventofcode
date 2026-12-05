@@ -25,4 +25,4 @@ tools/run.sh 2026 1 rust     # just one
 ```
 
 `times.csv` records how long each day took to solve (all five languages, start to commit).
-`YEAR/original/` holds older solutions written before this layout.
+Older solutions written before this layout are in git history (commit a6f8a83).

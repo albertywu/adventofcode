@@ -64,7 +64,8 @@ def main(a):
         p = os.path.join(day_dir(y, d), "input.txt")
         if not os.path.exists(p):
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            open(p, "w").write(req("https://adventofcode.com/%s/day/%s/input" % (y, int(d))))
+            data = req("https://adventofcode.com/%s/day/%s/input" % (y, int(d)))  # fetch first: never leave an empty file
+            open(p + ".tmp", "w").write(data); os.replace(p + ".tmp", p)
         print(p)
     elif cmd == "puzzle":
         p, known, h = puzzle(y, d)

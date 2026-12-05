@@ -62,7 +62,7 @@ def main(a):
     cmd, y, d = a[0], a[1], a[2]
     if cmd == "input":
         p = os.path.join(day_dir(y, d), "input.txt")
-        if not os.path.exists(p):
+        if not os.path.exists(p) or os.path.getsize(p) == 0:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             data = req("https://adventofcode.com/%s/day/%s/input" % (y, int(d)))  # fetch first: never leave an empty file
             open(p + ".tmp", "w").write(data); os.replace(p + ".tmp", p)

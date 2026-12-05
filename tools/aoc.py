@@ -89,7 +89,7 @@ def main(a):
                 time.sleep(int(m.group(1) or 0) * 60 + int(m.group(2)) + 1); continue
             break
         if "That's the right answer" in t: lg[lv]["ok"] = ans; verdict = "RIGHT"
-        elif "Congratulations! You've finished every puzzle" in t: lg[lv]["ok"] = "*"; verdict = "RIGHT (final star: year complete)"
+        elif "finished every puzzle" in t or "all fifty stars" in t or "all 50 stars" in t or "Congratulations!" in t: lg[lv]["ok"] = "*"; verdict = "RIGHT (final star: year complete)"
         elif "That's not the right answer" in t: lg[lv]["bad"].append(ans); verdict = "WRONG"
         elif "Did you already complete it" in t or "You don't seem to be solving the right level" in t:
             verdict = "ALREADY DONE (refetch puzzle to read the accepted answer)"

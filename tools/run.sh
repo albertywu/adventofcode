@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 Y=$1; D=$(printf "%02d" $((10#$2))); shift 2
 LANGS=("$@"); [ ${#LANGS[@]} -eq 0 ] && LANGS=(python javascript go rust cpp)
 DIR="$ROOT/$Y/day$D"; B="$ROOT/.build/$Y/day$D"; mkdir -p "$B"
-IN="${INPUT:-$DIR/input.txt}"
+IN="$(realpath -m "${INPUT:-$DIR/input.txt}")"
 cd "$DIR" || exit 1
 declare -A OUT; fail=0
 for L in "${LANGS[@]}"; do

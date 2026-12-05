@@ -4,6 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; Y=$1; D=$(printf "%02d" $((10#$2)))
 cd "$ROOT"
+if [ -f ".build/claimed/$Y-$D" ] && [ "${CLAIMED:-}" != 1 ]; then echo "SKIP: $Y day $D is assigned to another solver; move on to your next day"; exit 3; fi
 if [ -f ".build/escalated/$Y-$D" ] && [ "${ESCALATED:-}" != 1 ]; then echo "SKIP: $Y day $D was escalated to another solver; move on to your next day"; exit 3; fi
 acc=$(python3 tools/aoc.py answers "$Y" "$D")
 echo "$acc" | grep -q '"1": null' && { echo "part 1 not accepted yet"; exit 1; }

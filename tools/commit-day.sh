@@ -4,6 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; Y=$1; D=$(printf "%02d" $((10#$2)))
 cd "$ROOT"
+if [ -f ".build/escalated/$Y-$D" ] && [ "${ESCALATED:-}" != 1 ]; then echo "SKIP: $Y day $D was escalated to another solver; move on to your next day"; exit 3; fi
 acc=$(python3 tools/aoc.py answers "$Y" "$D")
 echo "$acc" | grep -q '"1": null' && { echo "part 1 not accepted yet"; exit 1; }
 tools/run.sh "$Y" "$D" >.build/run-$Y-$D.log 2>&1 || { cat .build/run-$Y-$D.log; echo "NOT COMMITTING: run.sh failed"; exit 1; }

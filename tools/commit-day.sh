@@ -7,6 +7,8 @@ cd "$ROOT"
 if [ -f ".build/escalated/$Y-$D" ] && [ "${ESCALATED:-}" != 1 ]; then echo "SKIP: $Y day $D was escalated to another solver; move on to your next day"; exit 3; fi
 acc=$(python3 tools/aoc.py answers "$Y" "$D")
 echo "$acc" | grep -q '"1": null' && { echo "part 1 not accepted yet"; exit 1; }
+LAST=25; [ "$Y" -ge 2025 ] && LAST=12
+if [ "$((10#$D))" -ne "$LAST" ] && echo "$acc" | grep -q '"2": null'; then echo "part 2 not accepted yet: submit it first"; exit 1; fi
 tools/run.sh "$Y" "$D" >.build/run-$Y-$D.log 2>&1 || { cat .build/run-$Y-$D.log; echo "NOT COMMITTING: run.sh failed"; exit 1; }
 cat .build/run-$Y-$D.log
 start=$(cat ".build/start/$Y-$D" 2>/dev/null || date +%s); end=$(date +%s)
@@ -14,6 +16,6 @@ exec 9>"$ROOT/.git/aoc-commit.lock"; flock 9
 [ -f times.csv ] || echo "year,day,started,finished,minutes" > times.csv
 grep -q "^$Y,$D," times.csv || echo "$Y,$D,$(date -d @$start '+%F %T'),$(date -d @$end '+%F %T'),$(( (end - start + 59) / 60 ))" >> times.csv
 git add "$Y/day$D" times.csv
-git commit -q -m "$Y day $D: python, javascript, go, rust, c++" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -q -m "$Y day $D: python, javascript, go, rust, c++" -m "Co-Authored-By: ${AOC_COAUTHOR:-Claude Sonnet 5.5 <noreply@anthropic.com>}"
 for i in 1 2 3; do git push -q origin master && break; sleep 5; done
 git log --oneline -1

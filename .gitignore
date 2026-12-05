@@ -1,1 +1,7 @@
+# local only: inputs, puzzle text, answer logs, build output (AoC asks not to publish inputs/puzzles)
+**/input.txt
+.puzzles/
+.answers/
+.build/
+__pycache__/
 .idea

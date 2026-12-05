@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# tools/commit-day.sh YEAR DAY   verify (all 5 languages agree with accepted answers), log time, commit ONLY
+# YEAR/dayNN + times.csv, push. Serialized with a lock so parallel solvers can share the repo.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; Y=$1; D=$(printf "%02d" $((10#$2)))
+cd "$ROOT"
+acc=$(python3 tools/aoc.py answers "$Y" "$D")
+echo "$acc" | grep -q '"1": null' && { echo "part 1 not accepted yet"; exit 1; }
+tools/run.sh "$Y" "$D" >.build/run-$Y-$D.log 2>&1 || { cat .build/run-$Y-$D.log; echo "NOT COMMITTING: run.sh failed"; exit 1; }
+cat .build/run-$Y-$D.log
+start=$(cat ".build/start/$Y-$D" 2>/dev/null || date +%s); end=$(date +%s)
+exec 9>"$ROOT/.git/aoc-commit.lock"; flock 9
+[ -f times.csv ] || echo "year,day,started,finished,minutes" > times.csv
+grep -q "^$Y,$D," times.csv || echo "$Y,$D,$(date -d @$start '+%F %T'),$(date -d @$end '+%F %T'),$(( (end - start + 59) / 60 ))" >> times.csv
+git add "$Y/day$D" times.csv
+git commit -q -m "$Y day $D: python, javascript, go, rust, c++" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+for i in 1 2 3; do git push -q origin master && break; sleep 5; done
+git log --oneline -1

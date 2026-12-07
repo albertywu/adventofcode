@@ -17,6 +17,11 @@ exec 9>"$ROOT/.git/aoc-commit.lock"; flock 9
 [ -f times.csv ] || echo "year,day,started,finished,minutes" > times.csv
 grep -q "^$Y,$D," times.csv || echo "$Y,$D,$(date -d @$start '+%F %T'),$(date -d @$end '+%F %T'),$(( (end - start + 59) / 60 ))" >> times.csv
 git add "$Y/day$D" times.csv
-git commit -q -m "$Y day $D: python, javascript, go, rust, c++" -m "Co-Authored-By: ${AOC_COAUTHOR:-Claude Sonnet 5.5 <noreply@anthropic.com>}"
+# Retry: a transient "failed to write commit object" (seen 2026-12-06) otherwise leaves the day staged but uncommitted.
+for i in 1 2 3; do
+  git commit -q -m "$Y day $D: python, javascript, go, rust, c++" -m "Co-Authored-By: ${AOC_COAUTHOR:-Claude Sonnet 5.5 <noreply@anthropic.com>}" && break
+  [ "$i" = 3 ] && { echo "commit failed 3 times; $Y/day$D is staged, not committed" >&2; exit 1; }
+  sleep 3
+done
 for i in 1 2 3; do git push -q origin master && break; sleep 5; done
 git log --oneline -1
